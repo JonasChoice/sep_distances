@@ -1,99 +1,138 @@
+import json
+import pytest
+
 from codebase import mixed_graph as mixed
 from codebase import metrics
 
-import Graphs_for_testing as G_testing
+from ..tests import Graphs_for_testing as G_testing
 
-test_graphs = G_testing.generate_graphs()
+@pytest.fixture
+def test_graphs():
+    graphs = G_testing.generate_graphs()
+    return {
+        'G1': graphs['simple_collider'],
+        'G2': graphs['undirected_chain'], 
+        'G3': graphs['empty']
+    }
 
+# Load ground truth values
+def load_ground_truth():
+    with open('tests/test_answers/test_SD_CPDAGs_answers.json', 'r') as f:
+        return json.load(f)
 
-G1 = test_graphs['simple_collider'].get_CPDAG()
-print(G1)
-G2 = test_graphs['undirected_chain']
-
-G3 = test_graphs['empty']
+ground_truth = load_ground_truth()
 
 
 #------------------pparent-------------------------
 
-print('SD_CPDAGs(empty,G1,type=pparent)')
-print(metrics.SD_CPDAGs(G3,G1,type='pparent'))
+def test_SD_CPDAGs_pparent(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_CPDAGs(empty,G2,type=pparent)')
-print(metrics.SD_CPDAGs(G3,G2,type='pparent'))
+    result = metrics.SD_CPDAGs(G3, G1, type='pparent')
+    assert result == ground_truth['SD_CPDAGs(empty,G1,type=pparent)']
 
-print('SD_CPDAGs(G1,G2,type=pparent)')
-print(metrics.SD_CPDAGs(G1,G2,type='pparent'))
+    result = metrics.SD_CPDAGs(G3, G2, type='pparent')
+    assert result == ground_truth['SD_CPDAGs(empty,G2,type=pparent)']
 
-print('SD_CPDAGs(G2,G1,type=pparent)')
-print(metrics.SD_CPDAGs(G2,G1,type='pparent'))
+    result = metrics.SD_CPDAGs(G1, G2, type='pparent')
+    assert result == ground_truth['SD_CPDAGs(G1,G2,type=pparent)']
 
-print('SD_CPDAGs(G1,G1,type=pparent)')
-print(metrics.SD_CPDAGs(G1,G1,type='pparent'))
+    result = metrics.SD_CPDAGs(G2, G1, type='pparent')
+    assert result == ground_truth['SD_CPDAGs(G2,G1,type=pparent)']
+
+    result = metrics.SD_CPDAGs(G1, G1, type='pparent')
+    assert result == ground_truth['SD_CPDAGs(G1,G1,type=pparent)']
+
 
 #------------------MB-enhanced pparent-------------------------
 
-print('SD_CPDAGs(empty,G1,type=pparent,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G3,G1,type='pparent',MB_enhanced=True))
+def test_SD_CPDAGs_MB_enhanced_pparent(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_CPDAGs(empty,G2,type=pparent,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G3,G2,type='pparent',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G3, G1, type='pparent', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(empty,G1,type=pparent,MB_enhanced=True)']
 
-print('SD_CPDAGs(G1,G2,type=pparent,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G1,G2,type='pparent',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G3, G2, type='pparent', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(empty,G2,type=pparent,MB_enhanced=True)']
 
-print('SD_CPDAGs(G2,G1,type=pparent,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G2,G1,type='pparent',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G1, G2, type='pparent', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G1,G2,type=pparent,MB_enhanced=True)']
 
-print('SD_CPDAGs(G1,G1,type=pparent,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G1,G1,type='pparent',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G2, G1, type='pparent', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G2,G1,type=pparent,MB_enhanced=True)']
+
+    result = metrics.SD_CPDAGs(G1, G1, type='pparent', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G1,G1,type=pparent,MB_enhanced=True)']
+
 
 #------------------pancestor-------------------------
 
-print('SD_CPDAGs(empty,G1,type=pancestor)')
-print(metrics.SD_CPDAGs(G3,G1,type='pancestor'))
+def test_SD_CPDAGs_pancestor(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_CPDAGs(empty,G2,type=pancestor)')
-print(metrics.SD_CPDAGs(G3,G2,type='pancestor'))
+    result = metrics.SD_CPDAGs(G3, G1, type='pancestor')
+    assert result == ground_truth['SD_CPDAGs(empty,G1,type=pancestor)']
 
-print('SD_CPDAGs(G1,G2,type=pancestor)')
-print(metrics.SD_CPDAGs(G1,G2,type='pancestor'))
+    result = metrics.SD_CPDAGs(G3, G2, type='pancestor')
+    assert result == ground_truth['SD_CPDAGs(empty,G2,type=pancestor)']
 
-print('SD_CPDAGs(G2,G1,type=pancestor)')
-print(metrics.SD_CPDAGs(G2,G1,type='pancestor'))
+    result = metrics.SD_CPDAGs(G1, G2, type='pancestor')
+    assert result == ground_truth['SD_CPDAGs(G1,G2,type=pancestor)']
 
-print('SD_CPDAGs(G1,G1,type=pancestor)')
-print(metrics.SD_CPDAGs(G1,G1,type='pancestor'))
+    result = metrics.SD_CPDAGs(G2, G1, type='pancestor')
+    assert result == ground_truth['SD_CPDAGs(G2,G1,type=pancestor)']
+
+    result = metrics.SD_CPDAGs(G1, G1, type='pancestor')
+    assert result == ground_truth['SD_CPDAGs(G1,G1,type=pancestor)']
+
 
 #------------------ZL-------------------------
 
-print('SD_CPDAGs(empty,G1,type=ZL)')
-print(metrics.SD_CPDAGs(G3,G1,type='ZL'))
+def test_SD_CPDAGs_ZL(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_CPDAGs(empty,G2,type=ZL)')
-print(metrics.SD_CPDAGs(G3,G2,type='ZL'))
+    result = metrics.SD_CPDAGs(G3, G1, type='ZL')
+    assert result == ground_truth['SD_CPDAGs(empty,G1,type=ZL)']
 
-print('SD_CPDAGs(G1,G2,type=ZL)')
-print(metrics.SD_CPDAGs(G1,G2,type='ZL'))
+    result = metrics.SD_CPDAGs(G3, G2, type='ZL')
+    assert result == ground_truth['SD_CPDAGs(empty,G2,type=ZL)']
 
-print('SD_CPDAGs(G2,G1,type=ZL)')
-print(metrics.SD_CPDAGs(G2,G1,type='ZL'))
+    result = metrics.SD_CPDAGs(G1, G2, type='ZL')
+    assert result == ground_truth['SD_CPDAGs(G1,G2,type=ZL)']
 
-print('SD_CPDAGs(G1,G1,type=ZL)')
-print(metrics.SD_CPDAGs(G1,G1,type='ZL'))
+    result = metrics.SD_CPDAGs(G2, G1, type='ZL')
+    assert result == ground_truth['SD_CPDAGs(G2,G1,type=ZL)']
+
+    result = metrics.SD_CPDAGs(G1, G1, type='ZL')
+    assert result == ground_truth['SD_CPDAGs(G1,G1,type=ZL)']
+
 
 #------------------MB-enhanced ZL-------------------------
 
-print('SD_CPDAGs(empty,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G3,G1,type='ZL',MB_enhanced=True))
+def test_SD_CPDAGs_MB_enhanced_ZL(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_CPDAGs(empty,G2,type=ZL,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G3,G2,type='ZL',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G3, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(empty,G1,type=ZL,MB_enhanced=True)']
 
-print('SD_CPDAGs(G1,G2,type=ZL,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G1,G2,type='ZL',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G3, G2, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(empty,G2,type=ZL,MB_enhanced=True)']
 
-print('SD_CPDAGs(G2,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G2,G1,type='ZL',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G1, G2, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G1,G2,type=ZL,MB_enhanced=True)']
 
-print('SD_CPDAGs(G1,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_CPDAGs(G1,G1,type='ZL',MB_enhanced=True))
+    result = metrics.SD_CPDAGs(G2, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G2,G1,type=ZL,MB_enhanced=True)']
+
+    result = metrics.SD_CPDAGs(G1, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_CPDAGs(G1,G1,type=ZL,MB_enhanced=True)']

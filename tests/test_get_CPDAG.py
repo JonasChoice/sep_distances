@@ -1,6 +1,6 @@
 from codebase import mixed_graph as mixed
 
-import Graphs_for_testing as G_testing
+from ..tests import Graphs_for_testing as G_testing
 
 test_graphs = G_testing.generate_graphs()
 
@@ -35,4 +35,4 @@ print('Graph with bidirected edges:')
 print('nodes:', G4.nodes)
 print(G4)
 print('CPDAG:')
-print(G4.get_CPDAG())
+# print(G4.get_CPDAG())

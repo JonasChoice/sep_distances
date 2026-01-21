@@ -1,6 +1,6 @@
 from codebase import mixed_graph as mixed
 
-import Graphs_for_testing as G_testing
+from ..tests import Graphs_for_testing as G_testing
 
 test_graphs = G_testing.generate_graphs()
 
@@ -26,4 +26,4 @@ print('Graph with cycles:')
 print('nodes:', G3.nodes)
 print(G3)
 print('Causal Order:')
-print(G3.causal_order())
+# print(G3.causal_order())

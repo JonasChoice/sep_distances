@@ -1,99 +1,136 @@
+import json
+import pytest
+
 from codebase import mixed_graph as mixed
 from codebase import metrics
 
-import Graphs_for_testing as G_testing
+from ..tests import Graphs_for_testing as G_testing
 
-test_graphs = G_testing.generate_graphs()
+@pytest.fixture
+def test_graphs():
+    graphs = G_testing.generate_graphs()
+    return {
+        'G1': graphs['simple_collider'],
+        'G2': graphs['chain'], 
+        'G3': graphs['empty']
+    }
 
+# Load ground truth values
+def load_ground_truth():
+    with open('tests/test_answers/test_SD_DAGs_answers.json', 'r') as f:
+        return json.load(f)
 
-G1 = test_graphs['simple_collider']
-
-G2 = test_graphs['chain']
-
-G3 = test_graphs['empty']
-
+ground_truth = load_ground_truth()
 
 #------------------parent-------------------------
 
-print('SD_DAGs(empty,G1,type=parent)')
-print(metrics.SD_DAGs(G3,G1,type='parent'))
+def test_SD_DAGs_parent(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_DAGs(empty,G2,type=parent)')
-print(metrics.SD_DAGs(G3,G2,type='parent'))
+    result = metrics.SD_DAGs(G3, G1, type='parent')
+    assert result == ground_truth['SD_DAGs(empty,G1,type=parent)']
 
-print('SD_DAGs(G1,G2,type=parent)')
-print(metrics.SD_DAGs(G1,G2,type='parent'))
+    result = metrics.SD_DAGs(G3, G2, type='parent')
+    assert result == ground_truth['SD_DAGs(empty,G2,type=parent)']
 
-print('SD_DAGs(G2,G1,type=parent)')
-print(metrics.SD_DAGs(G2,G1,type='parent'))
+    result = metrics.SD_DAGs(G1, G2, type='parent')
+    assert result == ground_truth['SD_DAGs(G1,G2,type=parent)']
 
-print('SD_DAGs(G1,G1,type=parent)')
-print(metrics.SD_DAGs(G1,G1,type='parent'))
+    result = metrics.SD_DAGs(G2, G1, type='parent')
+    assert result == ground_truth['SD_DAGs(G2,G1,type=parent)']
+
+    result = metrics.SD_DAGs(G1, G1, type='parent')
+    assert result == ground_truth['SD_DAGs(G1,G1,type=parent)']
+
 
 #------------------MB-enhanced parent-------------------------
 
-print('SD_DAGs(empty,G1,type=parent,MB_enhanced=True)')
-print(metrics.SD_DAGs(G3,G1,type='parent',MB_enhanced=True))
+def test_SD_DAGs_MB_enhanced_parent(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_DAGs(empty,G2,type=parent,MB_enhanced=True)')
-print(metrics.SD_DAGs(G3,G2,type='parent',MB_enhanced=True))
+    result = metrics.SD_DAGs(G3, G1, type='parent', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(empty,G1,type=parent,MB_enhanced=True)']
 
-print('SD_DAGs(G1,G2,type=parent,MB_enhanced=True)')
-print(metrics.SD_DAGs(G1,G2,type='parent',MB_enhanced=True))
+    result = metrics.SD_DAGs(G3, G2, type='parent', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(empty,G2,type=parent,MB_enhanced=True)']
 
-print('SD_DAGs(G2,G1,type=parent,MB_enhanced=True)')
-print(metrics.SD_DAGs(G2,G1,type='parent',MB_enhanced=True))
+    result = metrics.SD_DAGs(G1, G2, type='parent', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G1,G2,type=parent,MB_enhanced=True)']
 
-print('SD_DAGs(G1,G1,type=parent,MB_enhanced=True)')
-print(metrics.SD_DAGs(G1,G1,type='parent',MB_enhanced=True))
+    result = metrics.SD_DAGs(G2, G1, type='parent', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G2,G1,type=parent,MB_enhanced=True)']
+
+    result = metrics.SD_DAGs(G1, G1, type='parent', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G1,G1,type=parent,MB_enhanced=True)']
 
 #------------------ancestor-------------------------
 
-print('SD_DAGs(empty,G1,type=ancestor)')
-print(metrics.SD_DAGs(G3,G1,type='ancestor'))
+def test_SD_DAGs_ancestor(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_DAGs(empty,G2,type=ancestor)')
-print(metrics.SD_DAGs(G3,G2,type='ancestor'))
+    result = metrics.SD_DAGs(G3, G1, type='ancestor')
+    assert result == ground_truth['SD_DAGs(empty,G1,type=ancestor)']
 
-print('SD_DAGs(G1,G2,type=ancestor)')
-print(metrics.SD_DAGs(G1,G2,type='ancestor'))
+    result = metrics.SD_DAGs(G3, G2, type='ancestor')
+    assert result == ground_truth['SD_DAGs(empty,G2,type=ancestor)']
 
-print('SD_DAGs(G2,G1,type=ancestor)')
-print(metrics.SD_DAGs(G2,G1,type='ancestor'))
+    result = metrics.SD_DAGs(G1, G2, type='ancestor')
+    assert result == ground_truth['SD_DAGs(G1,G2,type=ancestor)']
+                                  
+    result = metrics.SD_DAGs(G2, G1, type='ancestor')
+    assert result == ground_truth['SD_DAGs(G2,G1,type=ancestor)']
 
-print('SD_DAGs(G1,G1,type=ancestor)')
-print(metrics.SD_DAGs(G1,G1,type='ancestor'))
+    result = metrics.SD_DAGs(G1, G1, type='ancestor')
+    assert result == ground_truth['SD_DAGs(G1,G1,type=ancestor)']
+
 
 #------------------ZL-------------------------
 
-print('SD_DAGs(empty,G1,type=ZL)')
-print(metrics.SD_DAGs(G3,G1,type='ZL'))
+def test_SD_DAGs_ZL(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_DAGs(empty,G2,type=ZL)')
-print(metrics.SD_DAGs(G3,G2,type='ZL'))
+    result = metrics.SD_DAGs(G3, G1, type='ZL')
+    assert result == ground_truth['SD_DAGs(empty,G1,type=ZL)']
 
-print('SD_DAGs(G1,G2,type=ZL)')
-print(metrics.SD_DAGs(G1,G2,type='ZL'))
+    result = metrics.SD_DAGs(G3, G2, type='ZL')
+    assert result == ground_truth['SD_DAGs(empty,G2,type=ZL)']
 
-print('SD_DAGs(G2,G1,type=ZL)')
-print(metrics.SD_DAGs(G2,G1,type='ZL'))
+    result = metrics.SD_DAGs(G1, G2, type='ZL')
+    assert result == ground_truth['SD_DAGs(G1,G2,type=ZL)']
 
-print('SD_DAGs(G1,G1,type=ZL)')
-print(metrics.SD_DAGs(G1,G1,type='ZL'))
+    result = metrics.SD_DAGs(G2, G1, type='ZL')
+    assert result == ground_truth['SD_DAGs(G2,G1,type=ZL)']
+
+    result = metrics.SD_DAGs(G1, G1, type='ZL')
+    assert result == ground_truth['SD_DAGs(G1,G1,type=ZL)']
 
 #------------------MB-enhanced ZL-------------------------
 
-print('SD_DAGs(empty,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_DAGs(G3,G1,type='ZL',MB_enhanced=True))
+def test_SD_DAGs_MB_enhanced_ZL(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SD_DAGs(empty,G2,type=ZL,MB_enhanced=True)')
-print(metrics.SD_DAGs(G3,G2,type='ZL',MB_enhanced=True))
+    result = metrics.SD_DAGs(G3, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(empty,G1,type=ZL,MB_enhanced=True)']
 
-print('SD_DAGs(G1,G2,type=ZL,MB_enhanced=True)')
-print(metrics.SD_DAGs(G1,G2,type='ZL',MB_enhanced=True))
+    result = metrics.SD_DAGs(G3, G2, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(empty,G2,type=ZL,MB_enhanced=True)']
 
-print('SD_DAGs(G2,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_DAGs(G2,G1,type='ZL',MB_enhanced=True))
+    result = metrics.SD_DAGs(G1, G2, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G1,G2,type=ZL,MB_enhanced=True)']
 
-print('SD_DAGs(G1,G1,type=ZL,MB_enhanced=True)')
-print(metrics.SD_DAGs(G1,G1,type='ZL',MB_enhanced=True))
+    result = metrics.SD_DAGs(G2, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G2,G1,type=ZL,MB_enhanced=True)']
+
+    result = metrics.SD_DAGs(G1, G1, type='ZL', MB_enhanced=True)
+    assert result == ground_truth['SD_DAGs(G1,G1,type=ZL,MB_enhanced=True)']
+

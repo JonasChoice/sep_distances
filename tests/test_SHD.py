@@ -1,58 +1,82 @@
+import json
+import pytest
+
 from codebase import metrics
 
-import Graphs_for_testing as G_testing
+from ..tests import Graphs_for_testing as G_testing
 
-test_graphs = G_testing.generate_graphs()
+@pytest.fixture
+def test_graphs():
+    graphs = G_testing.generate_graphs()
+    return {
+        'G1': graphs['chain'],
+        'G2': graphs['empty'], 
+        'G3': graphs['undirected_chain'],
+        'G4': graphs['with_bidirected']
+    }
 
-G1 = test_graphs['chain']
+# Load ground truth values
+def load_ground_truth():
+    with open('tests/test_answers/test_SHD_answers.json', 'r') as f:
+        return json.load(f)
 
-G2 = test_graphs['empty']
+ground_truth = load_ground_truth()
 
-print('SHD_DAGs(G1,G2,normalized=False)')
-print(metrics.SHD_DAGs(G1,G2,normalized=False))
+def test_SHD_DAGs(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    
+    result = metrics.SHD_DAGs(G1, G2, normalized=False)
+    assert result == ground_truth['SHD_DAGs(G1,G2,normalized=False)']
+    
+    result = metrics.SHD_DAGs(G2, G1, normalized=False)
+    assert result == ground_truth['SHD_DAGs(G2,G1,normalized=False)']
+    
+    result = metrics.SHD_DAGs(G1, G2, normalized=True)
+    assert result == ground_truth['SHD_DAGs(G1,G2,normalized=True)']
+    
+    result = metrics.SHD_DAGs(G2, G1, normalized=True)
+    assert result == ground_truth['SHD_DAGs(G2,G1,normalized=True)']
 
-print('SHD_DAGs(G2,G1,normalized=False)')
-print(metrics.SHD_DAGs(G2,G1,normalized=False))
+def test_SHD_CPDAGs(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G3 = test_graphs['G3']
 
-print('SHD_DAGs(G1,G2,normalized=True)')
-print(metrics.SHD_DAGs(G1,G2,normalized=True))
+    result = metrics.SHD_CPDAGs(G1, G2, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G1,G2,normalized=False)']
 
-print('SHD_DAGs(G2,G1,normalized=False)')
-print(metrics.SHD_DAGs(G2,G1,normalized=True))
+    result = metrics.SHD_CPDAGs(G2, G1, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G2,G1,normalized=False)']
 
-G3 = test_graphs['undirected_chain']
+    result = metrics.SHD_CPDAGs(G1, G2, normalized=True)
+    assert result == ground_truth['SHD_CPDAGs(G1,G2,normalized=True)']
 
-print('SHD_CPDAGs(G1,G2,normalized=False)')
-print(metrics.SHD_CPDAGs(G1,G2,normalized=False))
+    result = metrics.SHD_CPDAGs(G2, G1, normalized=True)
+    assert result == ground_truth['SHD_CPDAGs(G2,G1,normalized=True)']
 
-print('SHD_CPDAGs(G2,G1,normalized=False)')
-print(metrics.SHD_CPDAGs(G2,G1,normalized=False))
+    result = metrics.SHD_CPDAGs(G3, G2, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G3,G2,normalized=False)']
 
-print('SHD_CPDAGs(G1,G2,normalized=True)')
-print(metrics.SHD_CPDAGs(G1,G2,normalized=True))
+    result = metrics.SHD_CPDAGs(G2, G3, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G2,G3,normalized=False)']
 
-print('SHD_CPDAGs(G2,G1,normalized=False)')
-print(metrics.SHD_CPDAGs(G2,G1,normalized=True))
+    result = metrics.SHD_CPDAGs(G1, G3, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G1,G3,normalized=False)']
 
-print('SHD_CPDAGs(G3,G2,normalized=True)')
-print(metrics.SHD_CPDAGs(G3,G2,normalized=False))
+    result = metrics.SHD_CPDAGs(G3, G1, normalized=False)
+    assert result == ground_truth['SHD_CPDAGs(G3,G1,normalized=False)']
 
-print('SHD_CPDAGs(G2,G3,normalized=False)')
-print(metrics.SHD_CPDAGs(G2,G3,normalized=False))
+def test_SHD_MAGs(test_graphs):
+    G1 = test_graphs['G1']
+    G2 = test_graphs['G2']
+    G4 = test_graphs['G4']
 
-print('SHD_CPDAGs(G1,G3,normalized=False)')
-print(metrics.SHD_CPDAGs(G1,G3,normalized=False))
+    result = metrics.SHD_MAGs(G2, G4, normalized=False)
+    assert result == ground_truth['SHD_MAGs(G2,G4,normalized=False)']
 
-print('SHD_CPDAGs(G3,G1,normalized=False)')
-print(metrics.SHD_CPDAGs(G3,G1,normalized=False))
+    result = metrics.SHD_MAGs(G1, G4, normalized=False)
+    assert result == ground_truth['SHD_MAGs(G1,G4,normalized=False)']
 
-G4 = test_graphs['with_bidirected']
-
-print('SHD_MAGs(G2,G4,normalized=False)')
-print(metrics.SHD_MAGs(G2,G4,normalized=False))
-
-print('SHD_MAGs(G1,G4,normalized=False)')
-print(metrics.SHD_MAGs(G1,G4,normalized=False))
-
-print('SHD_MAGs(G4,G1,normalized=False)')
-print(metrics.SHD_MAGs(G4,G1,normalized=False))
+    result = metrics.SHD_MAGs(G4, G1, normalized=False)
+    assert result == ground_truth['SHD_MAGs(G4,G1,normalized=False)']
